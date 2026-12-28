@@ -1,0 +1,177 @@
+# AI Database Assistant
+
+An AI-powered Natural Language to SQL (NL2SQL) application that allows users to interact with PostgreSQL databases using plain English.
+
+The application uses an LLM to understand user questions, generate SQL queries, retrieve database records, and provide human-readable summaries of the results.
+
+## Features
+
+- **Natural Language Querying:** Ask questions about your database using plain English.
+- **Automatic Schema Extraction:** Retrieves database tables, columns, primary keys, and foreign-key relationships.
+- **LLM-powered SQL Generation:** Uses Groq-hosted LLMs to convert natural-language questions into PostgreSQL queries.
+- **Query Execution:** Executes generated SQL queries against PostgreSQL.
+- **Result Summarization:** Converts query results into concise, understandable responses.
+- **Graph-based Workflow:** Uses LangGraph to organize the NL2SQL pipeline into independent processing nodes.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application |
+| LangGraph | Workflow orchestration |
+| Groq API | LLM inference |
+| PostgreSQL | Relational database |
+| SQLAlchemy | Database connection and schema inspection |
+| SQLGlot | SQL parsing and validation (planned/integration pending) |
+| python-dotenv | Environment variable management |
+
+## Architecture
+
+```text
+          User Question
+                |
+                v
+        Load Database Schema
+                |
+                v
+         Generate SQL Query
+             (Groq LLM)
+                |
+                v
+          Validate SQL
+                |
+                v
+          Execute Query
+           (PostgreSQL)
+                |
+                v
+         Summarize Results
+             (LLM)
+                |
+                v
+           Final Answer
+```
+
+## Project Structure
+
+```text
+ai-database-assistant/
+│
+├── connection.py       # PostgreSQL connection
+├── main.py             # LangGraph workflow and application logic
+├── .env                # Database credentials and API key
+├── .gitignore
+├── req.txt             # Project dependencies
+└── README.md
+```
+
+## Setup and Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jxtin2949/ai-database-assistant.git
+cd ai-database-assistant
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r req.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=pagila
+DB_USER=your_username
+DB_PASSWORD=your_password
+
+GROQ_API_KEY=your_groq_api_key
+```
+
+### 5. Run the application
+
+```bash
+python main.py
+```
+
+## Example Usage
+
+**User Question:**
+
+```text
+Which 5 films were rented most frequently?
+```
+
+**Expected SQL:**
+
+```sql
+SELECT
+    f.title,
+    COUNT(r.rental_id) AS rental_count
+FROM film f
+JOIN inventory i ON f.film_id = i.film_id
+JOIN rental r ON i.inventory_id = r.inventory_id
+GROUP BY f.film_id, f.title
+ORDER BY rental_count DESC
+LIMIT 5;
+```
+
+**Expected Response:**
+
+A concise summary identifying the five most frequently rented films, based on the database results.
+
+*The generated SQL and results depend on the database contents.*
+
+## Current Development Status
+
+- [x] PostgreSQL database connection
+- [x] Automatic database schema extraction
+- [x] Primary-key and foreign-key identification
+- [x] PostgreSQL partition filtering
+- [x] Groq LLM integration
+- [x] Natural-language to SQL generation
+- [x] LangGraph workflow
+- [x] SQL query execution
+- [x] LLM-based result summarization
+- [ ] SQL validation and security enforcement
+- [ ] SQL error handling and correction loop
+- [ ] Interactive Streamlit frontend
+- [ ] Data visualization
+- [ ] Docker deployment
+
+## Future Improvements
+
+- Add SQL validation and read-only database permissions.
+- Implement automatic SQL error correction.
+- Add conversation history and contextual follow-up questions.
+- Build an interactive dashboard using Streamlit.
+- Generate charts and visualizations from query results.
+- Containerize the application using Docker.
+
+## Security
+
+- API keys and database credentials are stored in environment variables.
+- Sensitive columns are excluded from the LLM schema context.
+- SQL validation and database-level read-only permissions are planned.
+
+---
+
+**Note:** This project is under active development. Features and architecture may evolve as development progresses.
